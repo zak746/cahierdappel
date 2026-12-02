@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://cahierdappel.fr/</loc><priority>1.0</priority></url>
-  <url><loc>https://cahierdappel.fr/par-eleve/</loc><priority>0.9</priority></url>
-  <url><loc>https://cahierdappel.fr/statistiques-annee/</loc><priority>0.9</priority></url>
-  <url><loc>https://cahierdappel.fr/formule-cahier-appel/</loc><priority>0.8</priority></url>
-  <url><loc>https://cahierdappel.fr/remplir-cahier-appel/</loc><priority>0.8</priority></url>
-  <url><loc>https://cahierdappel.fr/registre-appel-imprimer/</loc><priority>0.8</priority></url>
-  <url><loc>https://cahierdappel.fr/calcul-registre-appel/</loc><priority>0.9</priority></url>
-  <url><loc>https://cahierdappel.fr/absenteisme-scolaire/</loc><priority>0.7</priority></url>
-  <url><loc>https://cahierdappel.fr/interpreter-taux-presence/</loc><priority>0.7</priority></url>
+  <url><loc>https://cahierdappel.fr/</loc><lastmod>2026-12-02</lastmod><priority>1.0</priority></url>
+  <url><loc>https://cahierdappel.fr/registre-appel-imprimer/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
+  <url><loc>https://cahierdappel.fr/cahier-appel-excel/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
+  <url><loc>https://cahierdappel.fr/par-eleve/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
+  <url><loc>https://cahierdappel.fr/statistiques-annee/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
+  <url><loc>https://cahierdappel.fr/calcul-registre-appel/</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
+  <url><loc>https://cahierdappel.fr/formule-cahier-appel/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://cahierdappel.fr/remplir-cahier-appel/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://cahierdappel.fr/cahier-appel-maternelle/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://cahierdappel.fr/justificatif-absence-ecole/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://cahierdappel.fr/signalement-absenteisme-scolaire/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://cahierdappel.fr/cahier-appel-en-ligne/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://cahierdappel.fr/absenteisme-scolaire/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://cahierdappel.fr/billet-de-retard-ecole/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://cahierdappel.fr/taux-absenteisme-scolaire/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://cahierdappel.fr/interpreter-taux-presence/</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://cahierdappel.fr/a-propos/</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
 </urlset>

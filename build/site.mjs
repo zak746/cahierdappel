@@ -6,7 +6,8 @@ export const SITE = {
   nom: 'Cahier d’Appel',
   nomLong: 'Cahier d’Appel — calcul des statistiques de présence',
   langue: 'fr',
-  auteur: 'Cahier d’Appel'
+  auteur: 'Cahier d’Appel',
+  dateMaj: '2026-12-02'
 };
 
 export const url = (p = '/') => SITE.origin + p;
@@ -27,15 +28,22 @@ export { CSS } from './site-css.mjs';
 const NAV = [
   ['/', 'Calculateur'],
   ['/par-eleve/', 'Par élève'],
-  ['/statistiques-annee/', 'Statistiques annuelles'],
-  ['/formule-cahier-appel/', 'La formule'],
-  ['/remplir-cahier-appel/', 'Remplir le cahier'],
-  ['/registre-appel-imprimer/', 'À imprimer']
+  ['/registre-appel-imprimer/', 'À imprimer'],
+  ['/cahier-appel-excel/', 'Excel'],
+  ['/remplir-cahier-appel/', 'Guides'],
+  ['/absenteisme-scolaire/', 'Absentéisme']
 ];
+
+const NAV_GROUPES = {
+  '/remplir-cahier-appel/': ['/remplir-cahier-appel/', '/formule-cahier-appel/', '/calcul-registre-appel/', '/cahier-appel-maternelle/', '/interpreter-taux-presence/', '/statistiques-annee/'],
+  '/absenteisme-scolaire/': ['/absenteisme-scolaire/', '/signalement-absenteisme-scolaire/', '/justificatif-absence-ecole/', '/taux-absenteisme-scolaire/', '/billet-de-retard-ecole/'],
+  '/registre-appel-imprimer/': ['/registre-appel-imprimer/', '/cahier-appel-en-ligne/']
+};
 
 function navHtml(pathCourant) {
   const liens = NAV.map(([href, nom]) => {
-    const actif = href === pathCourant || (href !== '/' && pathCourant.startsWith(href));
+    const groupe = NAV_GROUPES[href];
+    const actif = href === pathCourant || (groupe && groupe.includes(pathCourant));
     return `<a href="${href}"${actif ? ' class="site-nav-current" aria-current="page"' : ''}>${nom}</a>`;
   }).join('\n        ');
   return `<div class="site-nav-row">
@@ -83,38 +91,22 @@ export const BOUTON_THEME = `<button class="theme-toggle" id="theme-toggle" type
           stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>`;
 
-// Éditeur AdSense. Tant que les deux blocs latéraux n'existent pas, aucune
-// fausse annonce n'est affichée : seules les annonces automatiques d'AdSense
-// (activées depuis le compte) apparaissent.
 export const PUB = { client: 'ca-pub-5665574369534333', slotGauche: '', slotDroite: '' };
 const pubActive = () => Boolean(PUB.client && PUB.slotGauche && PUB.slotDroite);
 
 export const PUB_HTML = !pubActive() ? '' : ['gauche', 'droite'].map((cote) => {
   const slot = cote === 'gauche' ? PUB.slotGauche : PUB.slotDroite;
-  const contenu = pubActive()
-    ? `<ins class="adsbygoogle" style="display:inline-block;width:160px;height:600px"
-       data-ad-client="${PUB.client}" data-ad-slot="${slot}"></ins>`
-    : `<div class="pub-creatif" data-pub="${cote}">
-    <span class="pub-titre">Emplacement libre</span>
-    <span class="pub-sous">Espace réservé à une annonce</span>
-  </div>
-  <span class="pub-format">160 × 600</span>
-  <span class="pub-compteur" data-pub-compteur="${cote}"></span>`;
   return `<aside class="pub pub-${cote}" aria-hidden="true" data-nosnippet>
   <span class="pub-etiquette">Publicité</span>
-  ${contenu}
+  <ins class="adsbygoogle" style="display:inline-block;width:160px;height:600px"
+       data-ad-client="${PUB.client}" data-ad-slot="${slot}"></ins>
 </aside>`;
 }).join('\n');
 
-// Code AdSense dans le <head> : requis pour la validation du site et pour les
-// annonces automatiques. Le consentement (EEE) est recueilli par le message
-// RGPD de Google (Confidentialité et messages, dans AdSense), une CMP certifiée.
 export const SCRIPT_ADSENSE = PUB.client
   ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${PUB.client}" crossorigin="anonymous"></script>`
   : '';
 
-// Consentement : message RGPD de Google (CMP certifiée), chargé par le code AdSense.
-// Le lien « Gérer mes cookies » rouvre ce message.
 export const CONSENTEMENT_HTML = '';
 
 export const SCRIPT_CONSENTEMENT = `<script>
@@ -128,7 +120,6 @@ document.addEventListener('click', function (e) {
 });
 </script>`;
 
-// Plus de fausses annonces : les emplacements restent vides tant qu'aucun bloc n'existe.
 export const SCRIPT_PUB = '';
 
 export const SCRIPT_THEME_INLINE =
@@ -147,6 +138,39 @@ document.addEventListener('click', function (e) {
   try { localStorage.setItem('cahierdappel-theme', suivant); } catch (err) {}
 });
 </script>`;
+
+export function articleJsonLd({ path, headline, description, datePublished = '2026-08-13', dateModified = SITE.dateMaj }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline,
+    description,
+    inLanguage: 'fr',
+    datePublished,
+    dateModified,
+    author: { '@type': 'Organization', name: SITE.nom, url: `${SITE.origin}/a-propos/` },
+    publisher: { '@type': 'Organization', name: SITE.nom, url: `${SITE.origin}/` },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url(path) },
+    image: url('/assets/og-cahierdappel.png')
+  };
+}
+
+export function outilJsonLd({ path, name, description, features = [] }) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name,
+    description,
+    url: url(path),
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Tout navigateur web',
+    inLanguage: 'fr',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }
+  };
+  if (features.length) data.featureList = features;
+  return data;
+}
 
 function breadcrumbHtml(crumbs) {
   if (!crumbs?.length) return '';
@@ -197,11 +221,13 @@ export function layout(o) {
 <meta property="og:title" content="${o.title}">
 <meta property="og:description" content="${o.description}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${url('/assets/og-cahierdappel.svg')}">
+<meta property="og:image" content="${url('/assets/og-cahierdappel.png')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${o.title}">
 <meta name="twitter:description" content="${o.description}">
-<meta name="twitter:image" content="${url('/assets/og-cahierdappel.svg')}">
+<meta name="twitter:image" content="${url('/assets/og-cahierdappel.png')}">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -232,27 +258,40 @@ ${aLireAussi(o.path)}
 <footer class="site">
     <div class="cols">
       <div>
-        <h2>Outils</h2>
+        <h2>Calculateurs</h2>
         <ul>
           <li><a href="/">Calcul classe entière</a></li>
-          <li><a href="/par-eleve/">Calcul par élève</a></li>
+          <li><a href="/par-eleve/">Suivi par élève</a></li>
           <li><a href="/statistiques-annee/">Statistiques de l’année</a></li>
+          <li><a href="/taux-absenteisme-scolaire/">Taux d’absentéisme DEPP</a></li>
+          <li><a href="/cahier-appel-maternelle/">Calculateur maternelle (PS)</a></li>
         </ul>
       </div>
       <div>
-        <h2>Comprendre</h2>
+        <h2>Modèles &amp; outils</h2>
+        <ul>
+          <li><a href="/registre-appel-imprimer/">Registre et feuille à imprimer</a></li>
+          <li><a href="/cahier-appel-excel/">Cahier d’appel Excel gratuit</a></li>
+          <li><a href="/cahier-appel-en-ligne/">Cahier d’appel en ligne</a></li>
+          <li><a href="/billet-de-retard-ecole/">Billets de retard à imprimer</a></li>
+          <li><a href="/justificatif-absence-ecole/">Générateur mot d’absence</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Guides pratiques</h2>
         <ul>
           <li><a href="/formule-cahier-appel/">La formule officielle</a></li>
-          <li><a href="/remplir-cahier-appel/">Comment remplir le cahier d’appel</a></li>
-          <li><a href="/calcul-registre-appel/">Le registre d’appel journalier</a></li>
-          <li><a href="/absenteisme-scolaire/">Absentéisme : seuils et procédure</a></li>
+          <li><a href="/remplir-cahier-appel/">Remplir le cahier d’appel</a></li>
+          <li><a href="/calcul-registre-appel/">Arrêter le registre journalier</a></li>
           <li><a href="/interpreter-taux-presence/">Interpréter le taux de présence</a></li>
-          <li><a href="/registre-appel-imprimer/">Registre d’appel à imprimer</a></li>
+          <li><a href="/absenteisme-scolaire/">Seuil des 4 demi-journées</a></li>
+          <li><a href="/signalement-absenteisme-scolaire/">Signalement à l’inspection</a></li>
         </ul>
       </div>
       <div>
         <h2>Le site</h2>
         <ul>
+          <li><a href="/a-propos/">À propos &amp; méthodologie</a></li>
           <li><a href="/mentions-legales/">Mentions légales</a></li>
           <li><a href="/confidentialite/">Confidentialité</a></li>
           <li><a href="#" data-rouvrir-consent>Gérer mes cookies</a></li>
@@ -260,8 +299,8 @@ ${aLireAussi(o.path)}
       </div>
     </div>
     <p class="legal">© ${new Date().getFullYear()} ${SITE.nomLong} — Outil indépendant, non affilié à
-    l’Éducation nationale. Vérifiez toujours le résultat face aux consignes de votre académie avant
-    un envoi officiel.</p>
+    l’Éducation nationale. Aucune donnée de classe n’est envoyée sur un serveur. Vérifiez toujours vos résultats
+    face aux consignes de votre académie avant un envoi officiel.</p>
 </footer>
 </div>
 ${SCRIPT_THEME}

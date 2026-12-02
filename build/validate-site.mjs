@@ -2,17 +2,6 @@
  * Contrôle des pages générées — Cahier d'Appel.
  *
  *   node build/validate-site.mjs
- *
- * À lancer après chaque `node build/generate.mjs`. Le script sort en code 1 si
- * quelque chose est cassé, ce qui permet de l'enchaîner sans lire la sortie :
- *   node build/generate.mjs && node build/validate-site.mjs && node build/dist.mjs
- *
- * Ce que le script attrape et qu'une relecture à l'œil laisse passer : un lien
- * interne vers une page renommée, un script inline devenu invalide à cause d'une
- * interpolation, un identifiant HTML dupliqué qui casse un getElementById, un
- * titre trop long pour l'affichage de Google, une question balisée en FAQPage
- * mais absente du texte visible (ce dernier cas est une infraction aux règles
- * de Google sur les données structurées, pas une simple étourderie).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,28 +28,41 @@ function targetFor(urlPath) {
   return path.join(root, clean, 'index.html');
 }
 
+function urlPathForFile(relative) {
+  if (relative === 'index.html') return '/';
+  if (relative.endsWith('/index.html')) return '/' + relative.slice(0, -'index.html'.length);
+  return '/' + relative;
+}
+
 walk(root);
 
 let checkedReferences = 0;
 let checkedInlineScripts = 0;
 let checkedQuestions = 0;
+let checkedJsonLd = 0;
 const missing = new Set();
 const titres = new Map();
 const descriptions = new Map();
+const h1s = new Map();
+const incomingLinks = new Map();
 
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, 'utf8');
   const relative = path.relative(root, file).replaceAll('\\', '/');
+  const pageUrlPath = urlPathForFile(relative);
 
-  const h1Count = (html.match(/<h1\b/gi) || []).length;
-  if (h1Count !== 1) failures.push(`${relative}: ${h1Count} balise(s) h1`);
+  const h1Matches = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+  if (h1Matches.length !== 1) failures.push(`${relative}: ${h1Matches.length} balise(s) h1`);
+  else {
+    const h1Text = h1Matches[0][1].replace(/<[^>]+>/g, '').trim();
+    h1s.set(h1Text, [...(h1s.get(h1Text) || []), relative]);
+  }
   if (!/<meta\s+name="viewport"/i.test(html)) failures.push(`${relative}: viewport absent`);
   if (!/rel="canonical"/i.test(html)) failures.push(`${relative}: canonical absent`);
 
   const titre = (html.match(/<title>([^<]*)<\/title>/i) || [, ''])[1];
   const description = (html.match(/<meta\s+name="description"\s+content="([^"]*)"/i) || [, ''])[1];
   if (titre.length < 8) failures.push(`${relative}: titre HTML absent`);
-  // Google tronque l'affichage vers 60 caractères : au-delà, la fin n'est lue par personne.
   if (titre.length > 60) failures.push(`${relative}: titre de ${titre.length} caractères (max 60)`);
   if (!description) failures.push(`${relative}: description absente`);
   else if (description.length > 160) failures.push(`${relative}: description de ${description.length} caractères (max 160)`);
@@ -78,7 +80,7 @@ for (const file of htmlFiles) {
     const attributes = match[1];
     if (/\bsrc\s*=/i.test(attributes)) continue;
     if (/\btype\s*=\s*["']application\/ld\+json["']/i.test(attributes)) {
-      // Chaque question balisée doit exister dans le texte visible de la page.
+      checkedJsonLd += 1;
       let donnees;
       try {
         donnees = JSON.parse(match[2]);
@@ -98,7 +100,6 @@ for (const file of htmlFiles) {
     }
     checkedInlineScripts += 1;
     try {
-      // Compilation seule : détecte un script généré invalide sans l'exécuter.
       new Function(match[2]);
     } catch (error) {
       failures.push(`${relative}: script inline invalide (${error.message})`);
@@ -110,18 +111,49 @@ for (const file of htmlFiles) {
     if (reference.includes("'") || reference.includes('+')) continue;
     checkedReferences += 1;
     if (!fs.existsSync(targetFor(reference))) missing.add(`${relative} -> ${reference}`);
+    else if (reference !== pageUrlPath && !path.extname(reference.split(/[?#]/)[0])) {
+      incomingLinks.set(reference, (incomingLinks.get(reference) || 0) + 1);
+    }
   }
 }
 
 for (const item of missing) failures.push(`Référence interne absente: ${item}`);
 
-/* Titres et descriptions dupliqués : sur un site de neuf pages, deux pages qui
-   se présentent pareil se font concurrence dans les résultats. */
 for (const [valeur, pages] of titres) {
   if (pages.length > 1) failures.push(`Titre dupliqué sur ${pages.length} pages: « ${valeur.slice(0, 50)}… » (${pages.join(', ')})`);
 }
 for (const [valeur, pages] of descriptions) {
   if (pages.length > 1) failures.push(`Description dupliquée sur ${pages.length} pages: ${pages.join(', ')}`);
+}
+for (const [valeur, pages] of h1s) {
+  if (pages.length > 1) failures.push(`H1 dupliqué sur ${pages.length} pages: « ${valeur.slice(0, 50)}… » (${pages.join(', ')})`);
+}
+
+/* Contrôle des pages orphelines (hors 404.html) */
+for (const file of htmlFiles) {
+  const relative = path.relative(root, file).replaceAll('\\', '/');
+  if (relative === '404.html') continue;
+  const p = urlPathForFile(relative);
+  if ((incomingLinks.get(p) || 0) === 0) {
+    failures.push(`Page orpheline (0 lien interne entrant): ${p}`);
+  }
+}
+
+/* Contrôle du sitemap.xml */
+const sitemapPath = path.join(root, 'sitemap.xml');
+let sitemapUrls = 0;
+if (!fs.existsSync(sitemapPath)) {
+  failures.push('sitemap.xml absent');
+} else {
+  const xml = fs.readFileSync(sitemapPath, 'utf8');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  sitemapUrls = locs.length;
+  for (const loc of locs) {
+    const u = new URL(loc);
+    if (!fs.existsSync(targetFor(u.pathname))) {
+      failures.push(`URL du sitemap introuvable sur disque: ${loc}`);
+    }
+  }
 }
 
 const cssPath = path.join(root, 'assets', 'site.css');
@@ -138,8 +170,10 @@ if (fs.existsSync(cssPath)) {
 
 console.log(JSON.stringify({
   htmlPages: htmlFiles.length,
+  sitemapUrls,
   checkedReferences,
   checkedInlineScripts,
+  checkedJsonLd,
   checkedQuestions,
   missingReferences: missing.size,
   failures,
