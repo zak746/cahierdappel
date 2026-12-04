@@ -293,6 +293,7 @@ ${aLireAussi(o.path)}
         <ul>
           <li><a href="/a-propos/">À propos &amp; méthodologie</a></li>
           <li><a href="/mentions-legales/">Mentions légales</a></li>
+          <li><a href="/mentions-legales/#contact">Contact</a></li>
           <li><a href="/confidentialite/">Confidentialité</a></li>
           <li><a href="#" data-rouvrir-consent>Gérer mes cookies</a></li>
         </ul>

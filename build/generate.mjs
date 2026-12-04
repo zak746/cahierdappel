@@ -1193,8 +1193,12 @@ function pageMentionsLegales() {
   const body = `<p class="eyebrow">INFORMATIONS LÉGALES</p>
 <h1>Mentions légales</h1>
 <p>Site édité à titre personnel. Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans
-l’économie numérique (LCEN), les informations d’identification de l’éditeur sont mises à disposition de l’hébergeur
-et doivent être complétées dès activation effective de revenus publicitaires.</p>
+l’économie numérique (LCEN), les informations d’identification de l’éditeur, personne physique, sont tenues à la
+disposition de l’hébergeur.</p>
+<h2 id="contact">Contact</h2>
+<p>Une question, une erreur dans un calcul ou une suggestion d’outil ? Écrivez à
+<a href="mailto:contact@fichesmalines.fr">contact@fichesmalines.fr</a> (même éditeur que Fiches Malines).
+Nous répondons généralement sous quelques jours.</p>
 <p><strong>Hébergement :</strong> Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis.</p>
 <h2>Responsabilité et contenu</h2>
 <p>Cahier d’Appel est un outil indépendant, non affilié au ministère de l’Éducation nationale ni à aucune académie.
